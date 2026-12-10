@@ -34,3 +34,4 @@ shortenBtn.addEventListener("click", function () {
     }
 
 });
+// nothing

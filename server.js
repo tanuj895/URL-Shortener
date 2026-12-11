@@ -1,20 +1,58 @@
 const express = require("express");
+const crypto = require("crypto");
 
 const app = express();
 
 const PORT = 3001;
 
+app.use(express.json());
+
+// Home route
 app.get("/", (req, res) => {
     res.send("Linkly Server Working");
 });
 
+// API route
 app.get("/api", (req, res) => {
-    console.log("API route accessed");
-
     res.json({
         message: "Welcome to Linkly API",
         status: "Success"
     });
+});
+
+// URL Shortening API
+app.post("/api/shorten", (req, res) => {
+
+    const { longUrl } = req.body;
+
+    if (!longUrl) {
+        return res.status(400).json({
+            error: "Please provide a URL"
+        });
+    }
+
+    try {
+        const parsedUrl = new URL(longUrl);
+
+        if (!["http:", "https:"].includes(parsedUrl.protocol)) {
+            throw new Error("Invalid protocol");
+        }
+
+        const shortCode = crypto.randomBytes(4).toString("hex");
+
+        const shortUrl = `http://localhost:${PORT}/${shortCode}`;
+
+        res.status(201).json({
+            originalUrl: parsedUrl.href,
+            shortCode: shortCode,
+            shortUrl: shortUrl
+        });
+
+    } catch (error) {
+        res.status(400).json({
+            error: "Please provide a valid HTTP or HTTPS URL"
+        });
+    }
 });
 
 app.listen(PORT, () => {

@@ -4,6 +4,7 @@ const crypto = require("crypto");
 const app = express();
 
 const PORT = 3001;
+const urlDatabase = {};
 
 app.use(express.json());
 
@@ -41,6 +42,7 @@ app.post("/api/shorten", (req, res) => {
         const shortCode = crypto.randomBytes(4).toString("hex");
 
         const shortUrl = `http://localhost:${PORT}/${shortCode}`;
+        urlDatabase[shortCode] = parsedUrl.href;
 
         res.status(201).json({
             originalUrl: parsedUrl.href,
@@ -53,6 +55,18 @@ app.post("/api/shorten", (req, res) => {
             error: "Please provide a valid HTTP or HTTPS URL"
         });
     }
+});
+
+app.get("/:shortCode", (req, res) => {
+    const shortCode = req.params.shortCode;
+
+    const originalUrl = urlDatabase[shortCode];
+
+    if (!originalUrl) {
+        return res.status(404).send("Short URL not found");
+    }
+
+    res.redirect(originalUrl);
 });
 
 app.listen(PORT, () => {
